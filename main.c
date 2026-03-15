@@ -2,7 +2,13 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL.h>
 #include <stdbool.h>
+#include "buttons.h"
 #define TOOLBAR_HEIGHT 70
+#define BTN_Y    12.0f
+#define BTN_H    46.0f
+#define BTN_W    90.0f
+#define BTN_GAP  12.0f
+#define BTN_START 16.0f
 
 int main(int argc,char*argv[]){
     if(!SDL_Init(SDL_INIT_VIDEO)){
@@ -35,7 +41,11 @@ int main(int argc,char*argv[]){
         SDL_WINDOW_FULLSCREEN
     );
     SDL_Renderer *renderer =SDL_CreateRenderer(window,NULL);
-    if (!renderer) { SDL_DestroyWindow(window); SDL_Quit(); return 1; }
+    if (!renderer) {
+        SDL_DestroyWindow(window); SDL_Quit(); return 1;
+    }
+    SDL_FRect pencil_btn = {BTN_START + 0 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
+    SDL_FRect eraser_btn = {BTN_START + 1 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     bool running = true;
     SDL_Event event;
      while (running) {
@@ -53,6 +63,8 @@ int main(int argc,char*argv[]){
         SDL_RenderFillRect(renderer, &toolbar);
         SDL_SetRenderDrawColor(renderer, 150, 150, 150, 255);
         SDL_RenderLine(renderer, 0, TOOLBAR_HEIGHT, w, TOOLBAR_HEIGHT);
+        draw_button(renderer, pencil_btn);
+        draw_button(renderer, eraser_btn);
         SDL_RenderPresent(renderer);
         SDL_Delay(16);
     }
