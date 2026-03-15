@@ -2,6 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include <SDL3/SDL.h>
 #include <stdbool.h>
+#define TOOLBAR_HEIGHT 70
 
 int main(int argc,char*argv[]){
     if(!SDL_Init(SDL_INIT_VIDEO)){
@@ -47,6 +48,11 @@ int main(int argc,char*argv[]){
         }
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
         SDL_RenderClear(renderer);
+        SDL_SetRenderDrawColor(renderer, 220, 220, 220, 255);
+        SDL_FRect toolbar = {0, 0, w, TOOLBAR_HEIGHT};
+        SDL_RenderFillRect(renderer, &toolbar);
+        SDL_SetRenderDrawColor(renderer, 150, 150, 150, 255);
+        SDL_RenderLine(renderer, 0, TOOLBAR_HEIGHT, w, TOOLBAR_HEIGHT);
         SDL_RenderPresent(renderer);
         SDL_Delay(16);
     }
