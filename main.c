@@ -3,9 +3,9 @@
 #include <SDL3/SDL.h>
 #include <stdbool.h>
 #include "buttons.h"
-#define TOOLBAR_HEIGHT 70
+#define TOOLBAR_HEIGHT 114
 #define BTN_Y    12.0f
-#define BTN_H    46.0f
+#define BTN_H    90.0f
 #define BTN_W    90.0f
 #define BTN_GAP  12.0f
 #define BTN_START 16.0f
