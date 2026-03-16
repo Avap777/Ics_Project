@@ -46,6 +46,8 @@ int main(int argc,char*argv[]){
     }
     SDL_FRect pencil_btn = {BTN_START + 0 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect eraser_btn = {BTN_START + 1 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
+    SDL_Texture *pencil_icon = load_icon(renderer, "pencil.bmp");
+    SDL_Texture *eraser_icon = load_icon(renderer, "eraser.bmp");
     bool running = true;
     SDL_Event event;
      while (running) {
@@ -63,12 +65,14 @@ int main(int argc,char*argv[]){
         SDL_RenderFillRect(renderer, &toolbar);
         SDL_SetRenderDrawColor(renderer, 150, 150, 150, 255);
         SDL_RenderLine(renderer, 0, TOOLBAR_HEIGHT, w, TOOLBAR_HEIGHT);
-        draw_button(renderer, pencil_btn);
-        draw_button(renderer, eraser_btn);
+        draw_icon_on_button(renderer, pencil_btn, pencil_icon);
+        draw_icon_on_button(renderer, eraser_btn, eraser_icon);
         SDL_RenderPresent(renderer);
         SDL_Delay(16);
     }
 
+    destroy_icon(pencil_icon);
+    destroy_icon(eraser_icon);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     SDL_Quit();
