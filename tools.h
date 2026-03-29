@@ -1,0 +1,15 @@
+#ifndef TOOLS_H
+#define TOOLS_H
+
+#include <SDL3/SDL.h>
+
+typedef enum {
+    TOOL_PENCIL,
+    TOOL_ERASER
+} Tool;
+
+void draw_dot(SDL_Renderer *ren, float x, float y, float radius);
+void draw_pen_stroke(SDL_Renderer *ren, float x1, float y1, float x2, float y2, float radius);
+void erase_stroke(SDL_Renderer *ren, float x1, float y1, float x2, float y2, float radius);
+
+#endif
