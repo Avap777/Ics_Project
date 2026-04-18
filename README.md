@@ -1,4 +1,4 @@
-# ICS Paint 🎨
+# ICS Paint 
 
 A simple paint application built in C using SDL3, made as a course project for ICS1010. Think of it as a lightweight MS Paint clone that runs fullscreen — you can draw, pick colors, drop in shapes, and save your work across multiple slots.
 
