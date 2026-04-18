@@ -1,4 +1,4 @@
-# ICS Paint 
+# 2D Paint Software
 
 A simple paint application built in C using SDL3, made as a course project for ICS1010. Think of it as a lightweight MS Paint clone that runs fullscreen — you can draw, pick colors, drop in shapes, and save your work across multiple slots.
 
@@ -10,7 +10,8 @@ A simple paint application built in C using SDL3, made as a course project for I
 - **Eraser** — because mistakes happen
 - **Shape tools** — line, rectangle, square, circle, and triangle
 - **Color picker** — 9 preset colors (black, red, orange, yellow, green, blue, purple, pink, white)
-- **Save / Load** — 3 save slots, stored as `.bmp` files next to the executable
+- **Save / Load** — 3 save slots, stored as .bmp files next to the executable
+- **Undo**- Can undo if any mistake was made.
 - **Fullscreen canvas** — auto-detects your screen resolution on startup
 
 ---
@@ -32,21 +33,10 @@ Ics_Project/
 
 ## Building
 
-You'll need **SDL3** installed (or just keep `SDL3.dll` next to the executable on Windows).
-
-### Windows (MinGW / GCC)
-
-```bash
-gcc main.c buttons.c tools.c shapes.c color_picker.c save.c -o paint.exe -lSDL3
-```
-
-Or just run the pre-built `paint.exe` / `main.exe` included in the repo.
-
-### Linux
-
-```bash
-gcc main.c buttons.c tools.c shapes.c color_picker.c save.c -o paint $(sdl3-config --cflags --libs)
-```
+You'll need **SDL3** installed.
+1.Download: Get the latest release from the SDL Wiki.
+2.Setup: Add the include folder to compiler path and lib folder to linker path.
+3.Run: Move the SDL3.dll into the same folder as your compiled .exe 
 
 > Make sure SDL3 is installed: `sudo apt install libsdl3-dev` (or build from source from the [SDL repo](https://github.com/libsdl-org/SDL)).
 
@@ -54,7 +44,7 @@ gcc main.c buttons.c tools.c shapes.c color_picker.c save.c -o paint $(sdl3-conf
 
 ## Running
 
-Just double-click `paint.exe` on Windows, or run `./paint` on Linux. The app launches in fullscreen automatically.
+gcc main.c buttons.c tools.c color_picker.c shapes.c save.c -o main.exe -I"C:\msys64\mingw64\include" -L"C:\msys64\mingw64\lib" -lSDL3 
 
 Press **Escape** to quit.
 
@@ -79,10 +69,19 @@ Saved canvases are written as BMP files (`canvas_save_1.bmp`, `canvas_save_2.bmp
 
 ---
 
+## Contributions
+- Abhiraj: Window mangement & event handling
+- Manvendra: Pencil & eraser
+- Ishaan: Shapes
+- Vedaant: Colors
+- Samyak: Undo & Brush size
+- Avadhoot: Save and load files
+
 ## Dependencies
 
 - [SDL3](https://github.com/libsdl-org/SDL) — windowing, rendering, input
 - Standard C library
+- Other C libraries :stdbool.h, stdlib.h, string.h, math.h
 
 ---
 
