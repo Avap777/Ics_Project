@@ -70,12 +70,12 @@ Saved canvases are written as BMP files (`canvas_save_1.bmp`, `canvas_save_2.bmp
 ---
 
 ## Contributions
-- Abhiraj: Window mangement & event handling
-- Manvendra: Pencil & eraser
-- Ishaan: Shapes
-- Vedaant: Colors
-- Samyak: Undo & Brush size
-- Avadhoot: Save and load files
+- Abhiraj: Window mangement, event handling and .bmp file import
+- Manvendra: Pencil & eraser tools added
+- Ishaan: Addition of Shape selector tool
+- Vedaant: Addition of Color selector tool
+- Samyak: Undo & Brush size feature added
+- Avadhoot: Save and load files in .bmp format
 
 ## Dependencies
 
