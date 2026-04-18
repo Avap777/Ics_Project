@@ -13,7 +13,7 @@
 #define BTN_GAP  12.0f
 #define BTN_START 6.0f
 #define UNDO_MAX 20
-typedef struct {
+typedef struct{
     SDL_Texture *snapshots[UNDO_MAX];
     int          top;   
     int          count; 
@@ -36,7 +36,7 @@ static void undo_push(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas, int
     us->top = (us->top + 1) % UNDO_MAX;
 
     
-    if (us->snapshots[us->top]) {
+    if (us->snapshots[us->top]){
         SDL_DestroyTexture(us->snapshots[us->top]);
     }
     us->snapshots[us->top] = snap;
@@ -44,7 +44,7 @@ static void undo_push(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas, int
 }
 
 
-static bool undo_pop(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas) {
+static bool undo_pop(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas){
     if (us->count == 0) return false;
 
     SDL_Texture *snap = us->snapshots[us->top];
@@ -63,8 +63,8 @@ static bool undo_pop(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas) {
 }
 
 
-static void undo_destroy(UndoStack *us) {
-    for (int i = 0; i < UNDO_MAX; i++) {
+static void undo_destroy(UndoStack *us){
+    for (int i = 0; i < UNDO_MAX; i++){
         if (us->snapshots[i]) {
             SDL_DestroyTexture(us->snapshots[i]);
             us->snapshots[i] = NULL;
@@ -73,49 +73,41 @@ static void undo_destroy(UndoStack *us) {
 }
 
 
-int main(int argc, char* argv[]) {
-
-    if (!SDL_Init(SDL_INIT_VIDEO)) {
+int main(int argc, char* argv[]){
+    if (!SDL_Init(SDL_INIT_VIDEO)){
         printf("SDL Init Failed: %s\n", SDL_GetError());
         return 1;
     }
-
     int display_count = 0;
     SDL_DisplayID *displays = SDL_GetDisplays(&display_count);
-    if (!displays || display_count == 0) {
+    if (!displays || display_count == 0){
         printf("Could not get displays: %s\n", SDL_GetError());
         SDL_Quit();
         return 1;
     }
-
     const SDL_DisplayMode *mode = SDL_GetCurrentDisplayMode(displays[0]);
-    if (!mode) {
+    if (!mode){
         printf("Could not get display mode: %s\n", SDL_GetError());
         SDL_free(displays);
         SDL_Quit();
         return 1;
     }
-
     int w = mode->w;
     int h = mode->h;
     SDL_free(displays);
-
     SDL_Window *window = SDL_CreateWindow("ICS PROJECT", w, h, SDL_WINDOW_FULLSCREEN);
-    if (!window) {
+    if (!window){
         printf("Window creation failed: %s\n", SDL_GetError());
         SDL_Quit();
         return 1;
     }
-
     SDL_Renderer *renderer = SDL_CreateRenderer(window, NULL);
-    if (!renderer) {
+    if (!renderer){
         printf("Renderer creation failed: %s\n", SDL_GetError());
         SDL_DestroyWindow(window);
         SDL_Quit();
         return 1;
     }
-
-    
     SDL_FRect pencil_btn   = {BTN_START + 0 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect eraser_btn   = {BTN_START + 1 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect line_btn     = {BTN_START + 2 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
@@ -131,16 +123,14 @@ int main(int argc, char* argv[]) {
 #define SLOT_PAIR_W (SLOT_BTN_W * 2 + SLOT_GAP)   
 #define SLOT_PANEL_X 895.0f
 #define SLOT_PANEL_Y  24.0f
-
     
     SDL_FRect save_btn[SAVE_SLOT_COUNT];
     SDL_FRect load_btn[SAVE_SLOT_COUNT];
-    for (int si = 0; si < SAVE_SLOT_COUNT; si++) {
+    for (int si = 0; si < SAVE_SLOT_COUNT; si++){
         float px = SLOT_PANEL_X + si * (SLOT_PAIR_W + 10.0f);
-        save_btn[si] = (SDL_FRect){ px,                      SLOT_PANEL_Y,                   SLOT_BTN_W, SLOT_BTN_H };
-        load_btn[si] = (SDL_FRect){ px + SLOT_BTN_W + SLOT_GAP, SLOT_PANEL_Y,               SLOT_BTN_W, SLOT_BTN_H };
+        save_btn[si] = (SDL_FRect){ px,SLOT_PANEL_Y,SLOT_BTN_W, SLOT_BTN_H };
+        load_btn[si] = (SDL_FRect){ px + SLOT_BTN_W + SLOT_GAP, SLOT_PANEL_Y,SLOT_BTN_W, SLOT_BTN_H };
     }
-
     ColorPicker color_picker;
     color_picker_init(&color_picker, TOOLBAR_HEIGHT);
 
@@ -157,24 +147,21 @@ int main(int argc, char* argv[]) {
     SDL_Texture *square_icon = load_icon(renderer, "square.bmp");
     SDL_Texture *circle_icon = load_icon(renderer, "circle.bmp");
     SDL_Texture *triangle_icon = load_icon(renderer, "triangle.bmp");
-
     
     bool has_save[SAVE_SLOT_COUNT];
     char slot_path[SAVE_SLOT_COUNT][32];
-    for (int si = 0; si < SAVE_SLOT_COUNT; si++) {
+    for (int si = 0; si < SAVE_SLOT_COUNT; si++){
         save_slot_path(si, slot_path[si], 32);
         has_save[si] = save_file_exists(slot_path[si]);
     }
-
     
     int  notify_timer   = 0;
     bool notify_is_save = true;
     int  notify_slot    = 0;  
 
-
     SDL_Texture *canvas = SDL_CreateTexture(renderer,
         SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
-    if (!canvas) {
+    if (!canvas){
         printf("Canvas texture creation failed: %s\n", SDL_GetError());
         SDL_DestroyRenderer(renderer);
         SDL_DestroyWindow(window);
@@ -185,18 +172,14 @@ int main(int argc, char* argv[]) {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderClear(renderer);
     SDL_SetRenderTarget(renderer, NULL);
-
-
-    SDL_Texture *preview_canvas = SDL_CreateTexture(renderer,
-        SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
+    
+    SDL_Texture *preview_canvas = SDL_CreateTexture(renderer,SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
     SDL_SetRenderTarget(renderer, preview_canvas);
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
     SDL_RenderClear(renderer);
     SDL_SetRenderTarget(renderer, NULL);
-
     
     UndoStack undo = {{0}, -1, 0};  
-
     
     Tool      current_tool = TOOL_PENCIL;
     SDL_Color draw_color   = {20, 20, 20, 255};
@@ -206,96 +189,77 @@ int main(int argc, char* argv[]) {
     bool      running    = true;
     SDL_Event event;
 
-    while (running) {
-        while (SDL_PollEvent(&event)) {
-
-            
+    while (running){
+        while (SDL_PollEvent(&event)){
             if (event.type == SDL_EVENT_QUIT) running = false;
             if (event.type == SDL_EVENT_KEY_DOWN) {
-                if (event.key.key == SDLK_ESCAPE) running = false;
-
-                if (event.key.key == SDLK_Z &&
-                    (event.key.mod & SDL_KMOD_CTRL)) {
+                if (event.key.key == SDLK_ESCAPE){
+                    running = false;
+                }
+                if (event.key.key == SDLK_Z &&(event.key.mod & SDL_KMOD_CTRL)){
                     undo_pop(renderer, &undo, canvas);
                 }
-                if (event.key.key == SDLK_S &&
-                    (event.key.mod & SDL_KMOD_CTRL)) {
-                    if (save_canvas_to_file(renderer, canvas, w, h, slot_path[0])) {
+                if (event.key.key == SDLK_S &&(event.key.mod & SDL_KMOD_CTRL)){
+                    if (save_canvas_to_file(renderer, canvas, w, h, slot_path[0])){
                         has_save[0]    = true;
                         notify_timer   = 90;
                         notify_is_save = true;
                         notify_slot    = 0;
                     }
-                }
-
-                
-                if (event.key.key == SDLK_O &&
-                    (event.key.mod & SDL_KMOD_CTRL)) {
-                    if (has_save[0]) {
+                }                
+                if (event.key.key == SDLK_O &&(event.key.mod & SDL_KMOD_CTRL)){
+                    if (has_save[0]){
                         undo_push(renderer, &undo, canvas, w, h);
-                        if (load_canvas_from_file(renderer, canvas, slot_path[0])) {
+                        if (load_canvas_from_file(renderer, canvas, slot_path[0])){
                             notify_timer   = 90;
                             notify_is_save = false;
                             notify_slot    = 0;
                         }
                     }
-                }
-
-                
-                if (event.key.key == SDLK_LEFTBRACKET) {
+                }   
+                if (event.key.key == SDLK_LEFTBRACKET){
                     brush_size -= 1.0f;
                     if (brush_size < 1.0f) brush_size = 1.0f;
                 }
-                if (event.key.key == SDLK_RIGHTBRACKET) {
+                if (event.key.key == SDLK_RIGHTBRACKET){
                     brush_size += 1.0f;
                     if (brush_size > 50.0f) brush_size = 50.0f;
                 }
             }
-
-            
-            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                 float mx = event.button.x;
                 float my = event.button.y;
-
                 if (color_picker_handle_event(&color_picker, &event, &draw_color))
                     continue;
-
                 if (mx >= pencil_btn.x && mx <= pencil_btn.x + pencil_btn.w &&
                     my >= pencil_btn.y && my <= pencil_btn.y + pencil_btn.h)
                     current_tool = TOOL_PENCIL;
-
                 if (mx >= eraser_btn.x && mx <= eraser_btn.x + eraser_btn.w &&
                     my >= eraser_btn.y && my <= eraser_btn.y + eraser_btn.h)
                     current_tool = TOOL_ERASER;
-
                 if (mx >= line_btn.x && mx <= line_btn.x + line_btn.w &&
                     my >= line_btn.y && my <= line_btn.y + line_btn.h)
                 { current_tool = TOOL_SHAPE; current_shape = SHAPE_LINE; }
-
                 if (mx >= rect_btn.x && mx <= rect_btn.x + rect_btn.w &&
                     my >= rect_btn.y && my <= rect_btn.y + rect_btn.h)
                 { current_tool = TOOL_SHAPE; current_shape = SHAPE_RECTANGLE; }
-
                 if (mx >= square_btn.x && mx <= square_btn.x + square_btn.w &&
                     my >= square_btn.y && my <= square_btn.y + square_btn.h)
                 { current_tool = TOOL_SHAPE; current_shape = SHAPE_SQUARE; }
-
                 if (mx >= circle_btn.x && mx <= circle_btn.x + circle_btn.w &&
                     my >= circle_btn.y && my <= circle_btn.y + circle_btn.h)
                 { current_tool = TOOL_SHAPE; current_shape = SHAPE_CIRCLE; }
-
                 if (mx >= triangle_btn.x && mx <= triangle_btn.x + triangle_btn.w &&
                     my >= triangle_btn.y && my <= triangle_btn.y + triangle_btn.h)
                 { current_tool = TOOL_SHAPE; current_shape = SHAPE_TRIANGLE; }
-
                 
                 {
                     bool handled = false;
-                    for (int si = 0; si < SAVE_SLOT_COUNT && !handled; si++) {
+                    for (int si = 0; si < SAVE_SLOT_COUNT && !handled; si++){
                         
                         if (mx >= save_btn[si].x && mx <= save_btn[si].x + save_btn[si].w &&
                             my >= save_btn[si].y && my <= save_btn[si].y + save_btn[si].h) {
-                            if (save_canvas_to_file(renderer, canvas, w, h, slot_path[si])) {
+                            if (save_canvas_to_file(renderer, canvas, w, h, slot_path[si])){
                                 has_save[si]   = true;
                                 notify_timer   = 90;
                                 notify_is_save = true;
@@ -304,12 +268,10 @@ int main(int argc, char* argv[]) {
                             handled = true;
                         }
                         
-                        if (!handled &&
-                            mx >= load_btn[si].x && mx <= load_btn[si].x + load_btn[si].w &&
-                            my >= load_btn[si].y && my <= load_btn[si].y + load_btn[si].h) {
-                            if (has_save[si]) {
+                        if (!handled &&mx >= load_btn[si].x && mx <= load_btn[si].x + load_btn[si].w &&my >= load_btn[si].y && my <= load_btn[si].y + load_btn[si].h){
+                            if (has_save[si]){
                                 undo_push(renderer, &undo, canvas, w, h);
-                                if (load_canvas_from_file(renderer, canvas, slot_path[si])) {
+                                if (load_canvas_from_file(renderer, canvas, slot_path[si])){
                                     notify_timer   = 90;
                                     notify_is_save = false;
                                     notify_slot    = si;
@@ -321,15 +283,14 @@ int main(int argc, char* argv[]) {
                     if (handled) continue;
                 }
 
-                if (my > TOOLBAR_HEIGHT) {
-                    if (current_tool == TOOL_SHAPE) {
-                        
+                if (my > TOOLBAR_HEIGHT){
+                    if (current_tool == TOOL_SHAPE){
                         undo_push(renderer, &undo, canvas, w, h);
                         shape_drawing = true;
                         shape_start_x = mx;
                         shape_start_y = my;
-                    } else {
-                        
+                    }
+                    else{ 
                         undo_push(renderer, &undo, canvas, w, h);
                         is_drawing = true;
                         last_x = mx;
@@ -337,14 +298,12 @@ int main(int argc, char* argv[]) {
                     }
                 }
             }
-
-            
-            if (event.type == SDL_EVENT_MOUSE_BUTTON_UP) {
-                if (current_tool == TOOL_SHAPE && shape_drawing) {
+            if (event.type == SDL_EVENT_MOUSE_BUTTON_UP){
+                if (current_tool == TOOL_SHAPE && shape_drawing){
                     float mx = event.button.x;
                     float my = event.button.y;
                     SDL_SetRenderTarget(renderer, canvas);
-                    switch (current_shape) {
+                    switch (current_shape){
                         case SHAPE_LINE:      draw_line(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
                         case SHAPE_RECTANGLE: draw_rectangle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
                         case SHAPE_SQUARE:    draw_square(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
@@ -357,13 +316,10 @@ int main(int argc, char* argv[]) {
                 }
                 is_drawing = false;
             }
-
-        
-            if (event.type == SDL_EVENT_MOUSE_MOTION && (is_drawing || shape_drawing)) {
+            if (event.type == SDL_EVENT_MOUSE_MOTION && (is_drawing || shape_drawing)){
                 float mx = event.motion.x;
                 float my = event.motion.y;
-
-                if (my > TOOLBAR_HEIGHT) {
+                if (my > TOOLBAR_HEIGHT){
                     SDL_SetRenderTarget(renderer, canvas);
                     if (current_tool == TOOL_PENCIL && is_drawing)
                         draw_pen_stroke(renderer, last_x, last_y, mx, my, brush_size, draw_color);
@@ -371,11 +327,11 @@ int main(int argc, char* argv[]) {
                         erase_stroke(renderer, last_x, last_y, mx, my, brush_size * 4.0f);
                     SDL_SetRenderTarget(renderer, NULL);
 
-                    if (current_tool == TOOL_SHAPE && shape_drawing) {
+                    if (current_tool == TOOL_SHAPE && shape_drawing){
                         SDL_SetRenderTarget(renderer, preview_canvas);
                         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
                         SDL_RenderClear(renderer);
-                        switch (current_shape) {
+                        switch (current_shape){
                             case SHAPE_LINE:      draw_line(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
                             case SHAPE_RECTANGLE: draw_rectangle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
                             case SHAPE_SQUARE:    draw_square(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
@@ -396,7 +352,7 @@ int main(int argc, char* argv[]) {
         SDL_RenderClear(renderer);
         SDL_RenderTexture(renderer, canvas, NULL, NULL);
 
-        if (shape_drawing) {
+        if (shape_drawing){
             SDL_SetTextureBlendMode(preview_canvas, SDL_BLENDMODE_BLEND);
             SDL_RenderTexture(renderer, preview_canvas, NULL, NULL);
         }
@@ -420,7 +376,6 @@ int main(int argc, char* argv[]) {
         if (current_tool == TOOL_SHAPE && current_shape == SHAPE_CIRCLE)    SDL_RenderRect(renderer, &circle_btn);
         if (current_tool == TOOL_SHAPE && current_shape == SHAPE_TRIANGLE)  SDL_RenderRect(renderer, &triangle_btn);
 
-        
         draw_icon_on_button(renderer, pencil_btn, pencil_icon);
         draw_icon_on_button(renderer, eraser_btn, eraser_icon);
         draw_icon_on_button(renderer, line_btn, line_icon);
@@ -429,7 +384,6 @@ int main(int argc, char* argv[]) {
         draw_icon_on_button(renderer, circle_btn,circle_icon);
         draw_icon_on_button(renderer, triangle_btn,triangle_icon);
 
-        
         {
             float sep_x = SLOT_PANEL_X - 10.0f;
             SDL_SetRenderDrawColor(renderer, 150, 150, 150, 255);
@@ -437,7 +391,7 @@ int main(int argc, char* argv[]) {
         }
 
         
-        static const unsigned char digit_seg[10][5] = {
+        static const unsigned char digit_seg[10][5] ={
             {0b111,0b101,0b101,0b101,0b111}, /* 0 */
             {0b010,0b110,0b010,0b010,0b111}, /* 1 */
             {0b111,0b001,0b111,0b100,0b111}, /* 2 */
@@ -450,7 +404,7 @@ int main(int argc, char* argv[]) {
             {0b111,0b101,0b111,0b001,0b111}, /* 9 */
         };
 
-        for (int si = 0; si < SAVE_SLOT_COUNT; si++) {
+        for (int si = 0; si < SAVE_SLOT_COUNT; si++){
 
             
             SDL_SetRenderDrawColor(renderer, 210, 235, 210, 255);
@@ -458,7 +412,7 @@ int main(int argc, char* argv[]) {
             SDL_SetRenderDrawColor(renderer, 80, 160, 80, 255);
             SDL_RenderRect(renderer, &save_btn[si]);
             
-            if (save_icon) {
+            if (save_icon){
                 float pad = 4.0f;
                 SDL_FRect ir = { save_btn[si].x + pad, save_btn[si].y + pad,
                                  save_btn[si].w - pad*2, save_btn[si].h - pad*2 - 10.0f };
@@ -491,7 +445,7 @@ int main(int argc, char* argv[]) {
                                              slot_exists ? 180 : 140, 255);
             SDL_RenderRect(renderer, &load_btn[si]);
         
-            if (open_icon) {
+            if (open_icon){
                 SDL_SetTextureAlphaMod(open_icon, slot_exists ? 255 : 100);
                 float pad = 4.0f;
                 SDL_FRect ir = { load_btn[si].x + pad, load_btn[si].y + pad,
@@ -518,7 +472,7 @@ int main(int argc, char* argv[]) {
         }
 
         
-        if (notify_timer > 0) {
+        if (notify_timer > 0){
             notify_timer--;
             float nw = 210.0f, nh = 36.0f;
             float nx = (w - nw) / 2.0f, ny = TOOLBAR_HEIGHT + 12.0f;
@@ -533,7 +487,7 @@ int main(int argc, char* argv[]) {
             SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_NONE);
 
             
-            static const unsigned char seg_upper[26][5] = {
+            static const unsigned char seg_upper[26][5] ={
                 {0b111,0b101,0b111,0b101,0b101},{0b110,0b101,0b110,0b101,0b110},
                 {0b111,0b100,0b100,0b100,0b111},{0b110,0b101,0b101,0b101,0b110},
                 {0b111,0b100,0b111,0b100,0b111},{0b111,0b100,0b111,0b100,0b100},
@@ -560,7 +514,7 @@ int main(int argc, char* argv[]) {
             float ty0 = ny + (nh - 15.0f) / 2.0f;
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
             float tx = tx0;
-            for (int ci = 0; msg[ci]; ci++) {
+            for (int ci = 0; msg[ci]; ci++){
                 if (msg[ci] == ' ') { tx += cw * 0.6f; continue; }
                 int idx = msg[ci] - 'A';
                 if (msg[ci] >= '0' && msg[ci] <= '9') {
@@ -571,10 +525,11 @@ int main(int argc, char* argv[]) {
                                 SDL_FRect px = {tx+col*3, ty0+row*3, 2, 2};
                                 SDL_RenderFillRect(renderer, &px);
                             }
-                } else if (idx >= 0 && idx < 26) {
+                }
+                else if (idx >= 0 && idx < 26) {
                     for (int row = 0; row < 5; row++)
                         for (int col = 0; col < 3; col++)
-                            if (seg_upper[idx][row] & (0b100 >> col)) {
+                            if (seg_upper[idx][row] & (0b100 >> col)){
                                 SDL_FRect px = {tx+col*3, ty0+row*3, 2, 2};
                                 SDL_RenderFillRect(renderer, &px);
                             }
@@ -599,8 +554,8 @@ int main(int argc, char* argv[]) {
             if (display_r > 20.0f) display_r = 20.0f;
             SDL_SetRenderDrawColor(renderer,
                 draw_color.r, draw_color.g, draw_color.b, 255);
-            for (float dy = -display_r; dy <= display_r; dy++) {
-                for (float dx = -display_r; dx <= display_r; dx++) {
+            for (float dy = -display_r; dy <= display_r; dy++){
+                for (float dx = -display_r; dx <= display_r; dx++){
                     if (dx*dx + dy*dy <= display_r*display_r)
                         SDL_RenderPoint(renderer, ind_x + dx, ind_y + dy);
                 }
@@ -610,9 +565,9 @@ int main(int argc, char* argv[]) {
             float tx = ind_x + 26.0f;
             float ty = ind_y - 6.0f;
             SDL_SetRenderDrawColor(renderer, 40, 40, 40, 255);
-            for (int ci = 0; buf[ci]; ci++) {
+            for (int ci = 0; buf[ci]; ci++){
                 int digit = buf[ci] - '0';
-                static const unsigned char seg[10][5] = {
+                static const unsigned char seg[10][5]={
                     {0b111,0b101,0b101,0b101,0b111}, // 0
                     {0b010,0b110,0b010,0b010,0b111}, // 1
                     {0b111,0b001,0b111,0b100,0b111}, // 2
@@ -624,9 +579,9 @@ int main(int argc, char* argv[]) {
                     {0b111,0b101,0b111,0b101,0b111}, // 8
                     {0b111,0b101,0b111,0b001,0b111}, // 9
                 };
-                for (int row = 0; row < 5; row++) {
-                    for (int col = 0; col < 3; col++) {
-                        if (seg[digit][row] & (0b100 >> col)) {
+                for (int row = 0; row < 5; row++){
+                    for (int col = 0; col < 3; col++){
+                        if (seg[digit][row] & (0b100 >> col)){
                             SDL_FRect px = {tx + col*3, ty + row*3, 2, 2};
                             SDL_RenderFillRect(renderer, &px);
                         }
