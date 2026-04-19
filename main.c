@@ -13,6 +13,7 @@
 #define BTN_GAP  12.0f
 #define BTN_START 6.0f
 #define UNDO_MAX 20
+//Samyak's code
 typedef struct{
     SDL_Texture *snapshots[UNDO_MAX];
     int          top;   
@@ -72,7 +73,7 @@ static void undo_destroy(UndoStack *us){
     }
 }
 
-
+//Abhiraj's Part
 int main(int argc, char* argv[]){
     if (!SDL_Init(SDL_INIT_VIDEO)){
         printf("SDL Init Failed: %s\n", SDL_GetError());
@@ -116,7 +117,7 @@ int main(int argc, char* argv[]){
     SDL_FRect circle_btn   = {BTN_START + 5 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect triangle_btn = {BTN_START + 6 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
 
-  
+//Samyak's code
 #define SLOT_BTN_W  44.0f
 #define SLOT_BTN_H  32.0f
 #define SLOT_GAP     6.0f
@@ -137,7 +138,8 @@ int main(int argc, char* argv[]){
     ShapeTool current_shape = SHAPE_LINE;
     float shape_start_x = 0, shape_start_y = 0;
     bool  shape_drawing = false;
-
+    
+    //Abhiarj's Part
     SDL_Texture *pencil_icon = load_icon(renderer, "pencil.bmp");
     SDL_Texture *eraser_icon = load_icon(renderer, "eraser.bmp");
     SDL_Texture *save_icon   = load_icon(renderer, "save.bmp");
@@ -159,6 +161,7 @@ int main(int argc, char* argv[]){
     bool notify_is_save = true;
     int  notify_slot    = 0;  
 
+    //Abhiraj's Code
     SDL_Texture *canvas = SDL_CreateTexture(renderer,
         SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
     if (!canvas){
@@ -178,7 +181,8 @@ int main(int argc, char* argv[]){
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
     SDL_RenderClear(renderer);
     SDL_SetRenderTarget(renderer, NULL);
-    
+
+    //Samyak's Part
     UndoStack undo = {{0}, -1, 0};  
     
     Tool      current_tool = TOOL_PENCIL;
@@ -190,12 +194,14 @@ int main(int argc, char* argv[]){
     SDL_Event event;
 
     while (running){
+        //Abhiraj's Part
         while (SDL_PollEvent(&event)){
             if (event.type == SDL_EVENT_QUIT) running = false;
             if (event.type == SDL_EVENT_KEY_DOWN) {
                 if (event.key.key == SDLK_ESCAPE){
                     running = false;
                 }
+                //Samyak's Part
                 if (event.key.key == SDLK_Z &&(event.key.mod & SDL_KMOD_CTRL)){
                     undo_pop(renderer, &undo, canvas);
                 }
@@ -226,9 +232,11 @@ int main(int argc, char* argv[]){
                     if (brush_size > 50.0f) brush_size = 50.0f;
                 }
             }
+            //Abhiraj's Part
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                 float mx = event.button.x;
                 float my = event.button.y;
+                //Vedant's Part
                 if (color_picker_handle_event(&color_picker, &event, &draw_color))
                     continue;
                 if (mx >= pencil_btn.x && mx <= pencil_btn.x + pencil_btn.w &&
@@ -282,7 +290,6 @@ int main(int argc, char* argv[]){
                     }
                     if (handled) continue;
                 }
-
                 if (my > TOOLBAR_HEIGHT){
                     if (current_tool == TOOL_SHAPE){
                         undo_push(renderer, &undo, canvas, w, h);
@@ -319,6 +326,7 @@ int main(int argc, char* argv[]){
             if (event.type == SDL_EVENT_MOUSE_MOTION && (is_drawing || shape_drawing)){
                 float mx = event.motion.x;
                 float my = event.motion.y;
+                //Abhiraj's Part
                 if (my > TOOLBAR_HEIGHT){
                     SDL_SetRenderTarget(renderer, canvas);
                     if (current_tool == TOOL_PENCIL && is_drawing)
