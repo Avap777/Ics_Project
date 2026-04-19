@@ -261,7 +261,7 @@ int main(int argc, char* argv[]){
                     my >= triangle_btn.y && my <= triangle_btn.y + triangle_btn.h)
                 { current_tool = TOOL_SHAPE; current_shape = SHAPE_TRIANGLE; }
                 
-                {
+                {//Avadhoot part
                     bool handled = false;
                     for (int si = 0; si < SAVE_SLOT_COUNT && !handled; si++){
                         
@@ -411,7 +411,7 @@ int main(int argc, char* argv[]){
             {0b111,0b101,0b111,0b101,0b111}, /* 8 */
             {0b111,0b101,0b111,0b001,0b111}, /* 9 */
         };
-
+//Avadhoot part
         for (int si = 0; si < SAVE_SLOT_COUNT; si++){
 
             
