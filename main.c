@@ -75,12 +75,12 @@ static void undo_destroy(UndoStack *us){
 
 //Abhiraj's Part
 int main(int argc, char* argv[]){
-    if (!SDL_Init(SDL_INIT_VIDEO)){
+    if (!SDL_Init(SDL_INIT_VIDEO)){                    //iniitaializing the window
         printf("SDL Init Failed: %s\n", SDL_GetError());
         return 1;
     }
     int display_count = 0;
-    SDL_DisplayID *displays = SDL_GetDisplays(&display_count);
+    SDL_DisplayID *displays = SDL_GetDisplays(&display_count);//getting the information about the display
     if (!displays || display_count == 0){
         printf("Could not get displays: %s\n", SDL_GetError());
         SDL_Quit();
@@ -93,10 +93,10 @@ int main(int argc, char* argv[]){
         SDL_Quit();
         return 1;
     }
-    int w = mode->w;
-    int h = mode->h;
-    SDL_free(displays);
-    SDL_Window *window = SDL_CreateWindow("ICS PROJECT", w, h, SDL_WINDOW_FULLSCREEN);
+    int w = mode->w;                                      //variable for storing the width of the screen
+    int h = mode->h;                                      //variable for storing the height of the screen
+    SDL_free(displays);                                   //terminating the display pointer after using it
+    SDL_Window *window = SDL_CreateWindow("ICS PROJECT", w, h, SDL_WINDOW_FULLSCREEN);//creating the window pointer
     if (!window){
         printf("Window creation failed: %s\n", SDL_GetError());
         SDL_Quit();
@@ -109,6 +109,7 @@ int main(int argc, char* argv[]){
         SDL_Quit();
         return 1;
     }
+    //here we are creating a space for different icons in the form of rectangular box
     SDL_FRect pencil_btn   = {BTN_START + 0 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect eraser_btn   = {BTN_START + 1 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect line_btn     = {BTN_START + 2 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
@@ -140,10 +141,11 @@ int main(int argc, char* argv[]){
     bool  shape_drawing = false;
     
     //Abhiarj's Part
+    //here we have imported the images in the form of bmp format for different icons
     SDL_Texture *pencil_icon = load_icon(renderer, "pencil.bmp");
     SDL_Texture *eraser_icon = load_icon(renderer, "eraser.bmp");
-    SDL_Texture *save_icon   = load_icon(renderer, "save.bmp");
-    SDL_Texture *open_icon   = load_icon(renderer, "open.bmp");
+    SDL_Texture *save_icon = load_icon(renderer, "save.bmp");
+    SDL_Texture *open_icon = load_icon(renderer, "open.bmp");
     SDL_Texture *line_icon = load_icon(renderer, "line.bmp");
     SDL_Texture *rectangle_icon = load_icon(renderer, "rectangle1.bmp");
     SDL_Texture *square_icon = load_icon(renderer, "square.bmp");
@@ -162,6 +164,7 @@ int main(int argc, char* argv[]){
     int  notify_slot    = 0;  
 
     //Abhiraj's Code
+    //Here we are creating the canvs for our window on which the drawing will be done
     SDL_Texture *canvas = SDL_CreateTexture(renderer,
         SDL_PIXELFORMAT_RGBA8888, SDL_TEXTUREACCESS_TARGET, w, h);
     if (!canvas){
@@ -195,10 +198,13 @@ int main(int argc, char* argv[]){
 
     while (running){
         //Abhiraj's Part
+        //Here we are handling the input from the keyboard and mouse
         while (SDL_PollEvent(&event)){
-            if (event.type == SDL_EVENT_QUIT) running = false;
+            if (event.type == SDL_EVENT_QUIT){        //when we will press the cros button the window will be closed
+                running = false;
+            }
             if (event.type == SDL_EVENT_KEY_DOWN) {
-                if (event.key.key == SDLK_ESCAPE){
+                if (event.key.key == SDLK_ESCAPE){    //giving the condition to window to exit when escape function is pressed
                     running = false;
                 }
                 //Samyak's Part
@@ -233,6 +239,7 @@ int main(int argc, char* argv[]){
                 }
             }
             //Abhiraj's Part
+            //getting the coordinates of the mouse pointer and saving them in a variable for real time use
             if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN){
                 float mx = event.button.x;
                 float my = event.button.y;
@@ -340,11 +347,11 @@ int main(int argc, char* argv[]){
                         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 0);
                         SDL_RenderClear(renderer);
                         switch (current_shape){
-                            case SHAPE_LINE:      draw_line(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
+                            case SHAPE_LINE:draw_line(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
                             case SHAPE_RECTANGLE: draw_rectangle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
-                            case SHAPE_SQUARE:    draw_square(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
-                            case SHAPE_CIRCLE:    draw_circle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
-                            case SHAPE_TRIANGLE:  draw_triangle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
+                            case SHAPE_SQUARE:draw_square(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
+                            case SHAPE_CIRCLE:draw_circle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
+                            case SHAPE_TRIANGLE:draw_triangle(renderer, shape_start_x, shape_start_y, mx, my, draw_color); break;
                             default: break;
                         }
                         SDL_SetRenderTarget(renderer, NULL);
@@ -383,7 +390,8 @@ int main(int argc, char* argv[]){
         if (current_tool == TOOL_SHAPE && current_shape == SHAPE_SQUARE)    SDL_RenderRect(renderer, &square_btn);
         if (current_tool == TOOL_SHAPE && current_shape == SHAPE_CIRCLE)    SDL_RenderRect(renderer, &circle_btn);
         if (current_tool == TOOL_SHAPE && current_shape == SHAPE_TRIANGLE)  SDL_RenderRect(renderer, &triangle_btn);
-
+//Abhiraj's part
+//Here we are overwriting the bmp image on the respesctive section of the tool
         draw_icon_on_button(renderer, pencil_btn, pencil_icon);
         draw_icon_on_button(renderer, eraser_btn, eraser_icon);
         draw_icon_on_button(renderer, line_btn, line_icon);
@@ -602,6 +610,7 @@ int main(int argc, char* argv[]){
         SDL_RenderPresent(renderer);
         SDL_Delay(16);
     }
+    //Here we are destroying the canvas
     undo_destroy(&undo);
     destroy_icon(pencil_icon);
     destroy_icon(eraser_icon);
