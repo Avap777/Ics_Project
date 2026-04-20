@@ -2,27 +2,27 @@
 #include <math.h>
 
 void draw_line(SDL_Renderer *ren, float x1, float y1, float x2, float y2, SDL_Color color) {
-    SDL_SetRenderDrawColor(ren, color.r, color.g, color.b, color.a);
+    SDL_SetRenderDrawColor(ren, color.r, color.g, color.b, color.a);//draw the shape in selected color only
     SDL_RenderLine(ren, x1, y1, x2, y2);
 }
 
 void draw_rectangle(SDL_Renderer *ren, float x1, float y1, float x2, float y2, SDL_Color color) {
     SDL_SetRenderDrawColor(ren, color.r, color.g, color.b, color.a);
-    float x = (x1 < x2) ? x1 : x2;
+    float x = (x1 < x2) ? x1 : x2;//to get to the top left corner 
     float y = (y1 < y2) ? y1 : y2;
-    float w = SDL_fabsf(x2 - x1);
+    float w = SDL_fabsf(x2 - x1);//fabsf is a library function of SDL3 , to get positive value of each dimension 
     float h = SDL_fabsf(y2 - y1);
-    SDL_FRect rect = {x, y, w, h};
+    SDL_FRect rect = {x, y, w, h};//struct for a float rectangle
     SDL_RenderRect(ren, &rect);
 }
 
 void draw_square(SDL_Renderer *ren, float x1, float y1, float x2, float y2, SDL_Color color) {
     SDL_SetRenderDrawColor(ren, color.r, color.g, color.b, color.a);
     float size = SDL_fabsf(x2 - x1);
-    if (SDL_fabsf(y2 - y1) < size) size = SDL_fabsf(y2 - y1);
+    if (SDL_fabsf(y2 - y1) < size) size = SDL_fabsf(y2 - y1);//making sure smaller one is selected
     float x = (x1 < x2) ? x1 : x1 - size;
     float y = (y1 < y2) ? y1 : y1 - size;
-    SDL_FRect rect = {x, y, size, size};
+    SDL_FRect rect = {x, y, size, size};//same size of both sides
     SDL_RenderRect(ren, &rect);
 }
 
