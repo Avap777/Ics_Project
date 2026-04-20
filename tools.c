@@ -1,4 +1,5 @@
 #include "tools.h"
+//defining draw dot function to draw a filled circle at a point 
 void draw_dot(SDL_Renderer *ren, float x, float y, float radius, SDL_Color color) {
     SDL_SetRenderDrawColor(ren, color.r, color.g, color.b, color.a);
     for (float dy = -radius; dy <= radius; dy++) {
@@ -9,6 +10,7 @@ void draw_dot(SDL_Renderer *ren, float x, float y, float radius, SDL_Color color
         }
     }
 }
+//defining another function to draw a smooth line between two points
 void draw_pen_stroke(SDL_Renderer *ren, float x1, float y1, float x2, float y2, float radius, SDL_Color color) {
     float dx       = x2 - x1;
     float dy       = y2 - y1;
@@ -22,6 +24,7 @@ void draw_pen_stroke(SDL_Renderer *ren, float x1, float y1, float x2, float y2, 
         draw_dot(ren, px, py, radius, color);
     }
 }
+//defining another function to erase along a path by drawing white
 void erase_stroke(SDL_Renderer *ren, float x1, float y1, float x2, float y2, float radius) {
     float dx       = x2 - x1;
     float dy       = y2 - y1;
