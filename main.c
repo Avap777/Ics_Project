@@ -15,15 +15,15 @@
 #define UNDO_MAX 20
 //Samyak's code
 typedef struct{
-    SDL_Texture *snapshots[UNDO_MAX];
+    SDL_Texture *snapshots[UNDO_MAX];                   //creaing an array that holds up to 20 photos of the canvas
     int          top;   
     int          count; 
 } UndoStack;
-static void undo_push(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas, int w, int h) {
+static void undo_push(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas, int w, int h) {           //to push a snapshot on top of stack
     SDL_Texture *snap = SDL_CreateTexture(ren,
-        SDL_PIXELFORMAT_RGBA8888,
+        SDL_PIXELFORMAT_RGBA8888,                            // each pixel stores Red, Green, Blue and Alpha values, 8 bits each
         SDL_TEXTUREACCESS_TARGET,
-        w, h);
+        w, h);                                               //creates new canvas
     if (!snap) return;
 
     
@@ -31,21 +31,21 @@ static void undo_push(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas, int
     SDL_SetRenderDrawColor(ren, 255, 255, 255, 255);
     SDL_RenderClear(ren);
     SDL_RenderTexture(ren, canvas, NULL, NULL);
-    SDL_SetRenderTarget(ren, NULL);
+    SDL_SetRenderTarget(ren, NULL);                           //copies current canvas on it
 
     
     us->top = (us->top + 1) % UNDO_MAX;
 
     
     if (us->snapshots[us->top]){
-        SDL_DestroyTexture(us->snapshots[us->top]);
+        SDL_DestroyTexture(us->snapshots[us->top]);              //deletes old snapshot is if slot was already used
     }
     us->snapshots[us->top] = snap;
-    if (us->count < UNDO_MAX) us->count++;
+    if (us->count < UNDO_MAX) us->count++;                       //stores new snapshot and increases count
 }
 
 
-static bool undo_pop(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas){
+static bool undo_pop(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas){                       //to pop the newest snapshot
     if (us->count == 0) return false;
 
     SDL_Texture *snap = us->snapshots[us->top];
@@ -64,7 +64,7 @@ static bool undo_pop(SDL_Renderer *ren, UndoStack *us, SDL_Texture *canvas){
 }
 
 
-static void undo_destroy(UndoStack *us){
+static void undo_destroy(UndoStack *us){                        //to destroy all snapshots when program closes
     for (int i = 0; i < UNDO_MAX; i++){
         if (us->snapshots[i]) {
             SDL_DestroyTexture(us->snapshots[i]);
@@ -118,14 +118,14 @@ int main(int argc, char* argv[]){
     SDL_FRect circle_btn   = {BTN_START + 5 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
     SDL_FRect triangle_btn = {BTN_START + 6 * (BTN_W + BTN_GAP), BTN_Y, BTN_W, BTN_H};
 
-//Samyak's code
+//Avadoot's code  
 #define SLOT_BTN_W  44.0f
 #define SLOT_BTN_H  32.0f
 #define SLOT_GAP     6.0f
 #define SLOT_PAIR_W (SLOT_BTN_W * 2 + SLOT_GAP)   
 #define SLOT_PANEL_X 895.0f
 #define SLOT_PANEL_Y  24.0f
-    
+  
     SDL_FRect save_btn[SAVE_SLOT_COUNT];
     SDL_FRect load_btn[SAVE_SLOT_COUNT];
     for (int si = 0; si < SAVE_SLOT_COUNT; si++){
@@ -185,8 +185,7 @@ int main(int argc, char* argv[]){
     SDL_RenderClear(renderer);
     SDL_SetRenderTarget(renderer, NULL);
 
-    //Samyak's Part
-    UndoStack undo = {{0}, -1, 0};  
+    UndoStack undo = {{0}, -1, 0};                                 //initialising undostack structure  
     
     Tool      current_tool = TOOL_PENCIL;
     SDL_Color draw_color   = {20, 20, 20, 255};
@@ -207,8 +206,8 @@ int main(int argc, char* argv[]){
                 if (event.key.key == SDLK_ESCAPE){    //giving the condition to window to exit when escape function is pressed
                     running = false;
                 }
-                //Samyak's Part
-                if (event.key.key == SDLK_Z &&(event.key.mod & SDL_KMOD_CTRL)){
+                //Samyak's and Avadoot's Part
+                if (event.key.key == SDLK_Z &&(event.key.mod & SDL_KMOD_CTRL)){            //calling undo_pop
                     undo_pop(renderer, &undo, canvas);
                 }
                 if (event.key.key == SDLK_S &&(event.key.mod & SDL_KMOD_CTRL)){
@@ -229,7 +228,7 @@ int main(int argc, char* argv[]){
                         }
                     }
                 }   
-                if (event.key.key == SDLK_LEFTBRACKET){
+                if (event.key.key == SDLK_LEFTBRACKET){                                      //changing brush size
                     brush_size -= 1.0f;
                     if (brush_size < 1.0f) brush_size = 1.0f;
                 }
