@@ -556,7 +556,7 @@ int main(int argc, char* argv[]){
         
         color_picker_draw(renderer, &color_picker, draw_color);
 
-        
+//setting the box displaying brush size        
         {
             float ind_x = w - 120.0f;
             float ind_y = TOOLBAR_HEIGHT / 2.0f;
